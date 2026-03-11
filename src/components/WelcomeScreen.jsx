@@ -1,67 +1,74 @@
-import { startMusic, playIntroMusic, stopIntroMusic } from "../MusicPlayer"
-import { useEffect } from "react"
+import { startMusic, playIntroMusic, stopIntroMusic } from "../MusicPlayer";
+import { useEffect, useState } from "react";
 
-export default function WelcomeScreen({onEnter}){
+export default function WelcomeScreen({ onEnter }) {
+  const params = new URLSearchParams(window.location.search);
+  const guest = params.get("guest");
 
-const params = new URLSearchParams(window.location.search)
-const guest = params.get("guest")
+  const [canEnter, setCanEnter] = useState(false);
 
-useEffect(()=>{
+  useEffect(() => {
+    playIntroMusic(() => {
+      setCanEnter(true);
+    });
+  }, []);
 
-  playIntroMusic(()=>{
-    stopIntroMusic()
-    startMusic()
-    onEnter()
-  })
+  function enter() {
+    stopIntroMusic();
+    startMusic();
+    onEnter();
+  }
 
-},[])
+  return (
+    <div className="h-screen flex flex-col items-center justify-center text-center px-6 bg-gradient-to-b from-[#FFF8F3] to-[#FFEFE8]">
+      {/* Ganesh Glow */}
 
-return(
+      <div className="relative mb-8">
+        <div className="absolute inset-0 rounded-full blur-xl bg-[#FFD27A] opacity-40 animate-pulse"></div>
 
-<div className="h-screen flex flex-col items-center justify-center text-center px-6 bg-gradient-to-b from-[#FFF8F3] to-[#FFEFE8]">
+        <img src="/images/Ganesh.png" className="w-36 relative z-10" />
+      </div>
 
-{/* Ganesh Glow */}
+      {/* Ganesh Mantra */}
 
-<div className="relative mb-6">
+      <p className="text-[#C26A72] text-2xl font-semibold mb-3">
+        श्री गणेशाय नमः
+      </p>
 
-<div className="absolute inset-0 rounded-full blur-xl bg-[#FFD27A] opacity-40 animate-pulse"></div>
+      <p className="text-2xl leading-10 text-[#8C3A3A] font-[Lora] mb-8">
+        वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।
+        <br />
+        निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥
+      </p>
 
-<img
-src="/images/Ganesh.png"
-className="w-36 relative z-10"
-/>
+      {/* Diya */}
 
-</div>
+      <div className="relative mb-8">
+        <div className="text-4xl">🪔</div>
 
-<p className="text-[#C97B84] text-lg mb-2">
-श्री गणेशाय नमः
-</p>
+        <div className="absolute left-1/2 -translate-x-1/2 top-0 w-8 h-8 bg-yellow-400 rounded-full blur-lg opacity-60 animate-pulse"></div>
+      </div>
 
-<p className="text-lg leading-8 text-[#8C3A3A] font-serif mb-6">
+      {/* Greeting */}
 
-वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।  
-<br/>
-निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥
+      <h2 className="text-2xl font-[Lora] text-[#5A3B3B] mb-6">
+        Welcome {guest ? guest : "Dear Guest"}
+      </h2>
 
-</p>
+      {/* Message */}
 
-<div className="relative mb-6">
-<div className="text-3xl">🪔</div>
-<div className="absolute left-1/2 -translate-x-1/2 top-0 w-6 h-6 bg-yellow-400 rounded-full blur-lg opacity-60 animate-pulse"></div>
-</div>
+      <p className="text-xl text-[#8C3A3A] italic mb-8">
+        Please listen to the blessing...
+      </p>
 
-<h2 className="text-xl text-[#5C3A3A]">
+      {/* Enter Button (fallback if user doesn't wait) */}
 
-Welcome {guest ? guest : "Dear Guest"}
-
-</h2>
-
-<p className="mt-4 text-[#8C3A3A] italic">
-
-Please listen to the blessing...
-
-</p>
-</div>
-
-)
+      <button
+        onClick={enter}
+        className="px-8 py-3 bg-[#C26A72] text-white rounded-full text-lg shadow-lg hover:scale-105 transition"
+      >
+        Enter Invitation
+      </button>
+    </div>
+  );
 }
