@@ -1,23 +1,28 @@
 import { startMusic, playIntroMusic, stopIntroMusic } from "../MusicPlayer";
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
 export default function WelcomeScreen({ onEnter }) {
   const params = new URLSearchParams(window.location.search);
   const guest = params.get("guest");
 
-  const [canEnter, setCanEnter] = useState(false);
-
-  useEffect(() => {
-    playIntroMusic(() => {
-      setCanEnter(true);
-    });
-  }, []);
+  const hasEntered = useRef(false);
 
   function enter() {
+    if (hasEntered.current) return;
+
+    hasEntered.current = true;
+
     stopIntroMusic();
     startMusic();
     onEnter();
   }
+
+  useEffect(() => {
+    playIntroMusic(() => {
+      // When mantra ends → automatically continue
+      enter();
+    });
+  }, []);
 
   return (
     <div className="h-screen flex flex-col items-center justify-center text-center px-6 bg-gradient-to-b from-[#FFF8F3] to-[#FFEFE8]">
@@ -26,7 +31,11 @@ export default function WelcomeScreen({ onEnter }) {
       <div className="relative mb-8">
         <div className="absolute inset-0 rounded-full blur-xl bg-[#FFD27A] opacity-40 animate-pulse"></div>
 
-        <img src="/images/Ganesh.png" className="w-36 relative z-10" />
+        <img
+          src="/images/Ganesh.png"
+          alt="Lord Ganesh"
+          className="w-36 relative z-10"
+        />
       </div>
 
       {/* Ganesh Mantra */}
@@ -61,7 +70,7 @@ export default function WelcomeScreen({ onEnter }) {
         Please listen to the blessing...
       </p>
 
-      {/* Enter Button (fallback if user doesn't wait) */}
+      {/* Enter Button */}
 
       <button
         onClick={enter}
